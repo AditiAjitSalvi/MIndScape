@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mindscape Admin Panel</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            background-color: #fdf4f5;
+        }
+
+        .sidebar {
+            width: 220px;
+            background-color: #ffcad4;
+            padding: 20px;
+            color: #34495e;
+            height: 100vh;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: fixed;
+            left: 0;
+            top: 0;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .sidebar .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .sidebar .logo img {
+            width: 40px;
+            height: 40px;
+            margin-right: 10px;
+        }
+
+        .sidebar .logo h2 {
+            margin: 0;
+            font-size: 20px;
+            color: #2c3e50;
+        }
+
+        .sidebar button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 4px;
+            background-color: #ffd5cd;
+            color: #34495e;
+            cursor: pointer;
+            font-size: 16px;
+            text-align: left;
+            transition: background-color 0.3s ease;
+        }
+
+        .sidebar button:hover {
+            background-color: #c1edea;
+            color: #2c3e50;
+        }
+
+        .logout {
+            background-color: #ff6b6b;
+        }
+
+        .logout:hover {
+            background-color: #e55039;
+        }
+
+        .content {
+            flex-grow: 1;
+            padding: 30px;
+            margin-left: 220px; /* Offset for sidebar */
+            overflow: auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #34495e;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* User card styling */
+        #userCards .card {
+            width: 180px;
+            height: 180px;
+        }
+
+        #blogCards .card {
+            width: 90%; /* Full width of the container */
+            max-width: 1200px; /* Optional: limit maximum width if needed */
+            height: 200px; /* Height remains the same */
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px; /* Adds space between blog cards */
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            margin: 10px 0 0 0;
+            color: #2c3e50;
+        }
+
+        .card p {
+            color: #34495e;
+            margin: 5px 0;
+        }
+
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: background-color 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #userCards, #blogCards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        /* Toggle button for mobile view */
+        .toggle-sidebar {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            background-color: #34495e;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        /* Filter styling */
+        .filter-container {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .filter-container select {
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 4px;
+            background-color: #ffd5cd;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%); /* Hide sidebar by default */
+                position: fixed;
+                z-index: 1000;
+            }
+
+            .sidebar.open {
+                transform: translateX(0); /* Show sidebar when it's open */
+            }
+
+            .content {
+                padding: 20px;
+                margin-left: 0; /* Remove offset on mobile */
+            }
+
+            .toggle-sidebar {
+                display: block; /* Show the toggle button on small screens */
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <img src="logo.png" alt="Mindscape Logo">
+            <h2>Mindscape</h2>
+        </div>
+        <div>
+            <button onclick="showPage('userPanel')">User Management</button>
+            <button onclick="showPage('blogPanel')">Blog Management</button>
+        </div>
+        <button class="logout">Logout</button>
+    </div>
+
+    <!-- Toggle Sidebar Button for Mobile -->
+    <button class="toggle-sidebar" onclick="toggleSidebar()">☰</button>
+
+    <!-- Content Area -->
+    <div class="content">
+        <div id="userPanel">
+            <h1>User Management</h1>
+            <div id="userCards">
+                <!-- User cards will be dynamically added here -->
+            </div>
+        </div>
+
+        <div id="blogPanel" class="hidden">
+            <h1>Blog Management</h1>
+            <!-- Filter Section -->
+            <div class="filter-container">
+                <select id="blogFilter" onchange="filterBlogs()">
+                    <option value="new">New</option>
+                    <option value="old">Old</option>
+                </select>
+            </div>
+            <div id="blogCards">
+                <!-- Blog cards will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data
+        const users = [
+            { id: 1, name: 'Alice' },
+            { id: 2, name: 'Bob' },
+            { id: 3, name: 'Charlie' }
+        ];
+
+        const blogs = [
+            { id: 101, title: 'First Blog', description: 'Description of the first blog.', userId: 1, date: '2025-01-01' },
+            { id: 102, title: 'Second Blog', description: 'Description of the second blog.', userId: 2, date: '2024-05-15' },
+            { id: 103, title: 'Third Blog', description: 'Description of the third blog.', userId: 3, date: '2024-09-12' }
+        ];
+
+        const userCards = document.getElementById('userCards');
+        const blogCards = document.getElementById('blogCards');
+
+        // Populate User Cards
+        users.forEach(user => {
+            const card = document.createElement('div');
+            card.classList.add('card');
+            card.innerHTML = `
+                <h3>${user.name}</h3>
+                <p><strong>ID:</strong> ${user.id}</p>
+                <button class="delete-btn" onclick="deleteUser(${user.id})">Delete</button>
+            `;
+            userCards.appendChild(card);
+        });
+
+        // Populate Blog Cards
+        function populateBlogCards(sortedBlogs) {
+            blogCards.innerHTML = ''; // Clear previous content
+            sortedBlogs.forEach(blog => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                card.innerHTML = `
+                    <p><strong>User ID:</strong> ${blog.userId}</p>
+                    <h3>${blog.title}</h3>
+                    <p>${blog.description}</p>
+                    <button class="delete-btn" onclick="deleteBlog(${blog.id})">Delete</button>
+                `;
+                blogCards.appendChild(card);
+            });
+        }
+
+        // Sort blogs by new or old
+        function filterBlogs() {
+            const filterValue = document.getElementById('blogFilter').value;
+            let sortedBlogs;
+
+            if (filterValue === 'new') {
+                sortedBlogs = blogs.sort((a, b) => new Date(b.date) - new Date(a.date));
+            } else {
+                sortedBlogs = blogs.sort((a, b) => new Date(a.date) - new Date(b.date));
+            }
+
+            populateBlogCards(sortedBlogs);
+        }
+
+        // Initial population of Blog Cards
+        populateBlogCards(blogs);
+
+        // Delete User Function
+        function deleteUser(userId) {
+            const index = users.findIndex(user => user.id === userId);
+            if (index !== -1) {
+                users.splice(index, 1);
+                userCards.removeChild(userCards.children[index]);
+                alert(`User with ID ${userId} deleted.`);
+            }
+        }
+
+        // Delete Blog Function
+        function deleteBlog(blogId) {
+            const index = blogs.findIndex(blog => blog.id === blogId);
+            if (index !== -1) {
+                blogs.splice(index, 1);
+                filterBlogs(); // Reapply the filter after deletion
+                alert(`Blog with ID ${blogId} deleted.`);
+            }
+        }
+
+        // Switch Pages
+        function showPage(pageId) {
+            document.getElementById('userPanel').classList.add('hidden');
+            document.getElementById('blogPanel').classList.add('hidden');
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+
+        // Toggle Sidebar for Mobile
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.classList.toggle('open');
+        }
+    </script>
+</body>
+</html>
